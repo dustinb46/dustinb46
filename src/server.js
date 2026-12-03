@@ -5,7 +5,7 @@ const { db } = require('./db');
 const fs = require('fs');
 const { facilityKey } = require('./facility');
 const { heroImagePath, ensureAssetDir } = require('./paths');
-const { SITE_URL, abs } = require('./site');
+const { SITE_URL, abs, FEEDBACK_EMAIL, HERDSIGNAL_URL } = require('./site');
 const naming = require('./naming');
 const { stateName } = require('./states');
 const { agoLabel } = require('./time');
@@ -23,6 +23,10 @@ app.locals.disclaimer = (
   'Spot something off? Send us a note.'
 );
 app.locals.siteName = 'Dairy Plant Atlas';
+app.locals.feedbackEmail = FEEDBACK_EMAIL;
+app.locals.feedbackHref = subject =>
+  'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent('Dairy Plant Atlas ' + subject);
+app.locals.briefUrl = HERDSIGNAL_URL.toLowerCase() === 'off' ? '' : HERDSIGNAL_URL;
 
 // View helpers. Names and cities are stored exactly as each source
 // prints them; these clean them up for display only (see src/naming.js).
@@ -231,7 +235,18 @@ app.get('/', (req, res) => {
     brands:   db.prepare(`SELECT COUNT(*) AS n FROM brands`).get().n,
     mappings: db.prepare(`SELECT COUNT(*) AS n FROM plant_brands`).get().n,
     recalls:  db.prepare(`SELECT COUNT(*) AS n FROM recalls`).get().n,
+    traced:   db.prepare(`SELECT COUNT(*) AS n FROM recalls WHERE plant_id IS NOT NULL`).get().n,
+    events:   db.prepare(`SELECT COUNT(*) AS n FROM news_items`).get().n,
   };
+  // Plant changes for the home page: newest first, nothing future-dated
+  // (an announced completion date is not news yet).
+  const changes = db.prepare(`
+    SELECT n.event_date, n.kind, n.headline, n.city, n.state, n.source_url,
+           n.source_name, p.plant_code
+    FROM news_items n LEFT JOIN plants p ON p.id = n.plant_id
+    WHERE n.event_date <= date('now')
+    ORDER BY n.event_date DESC LIMIT 6
+  `).all();
   const recent = db.prepare(`
     SELECT r.*, p.plant_code, p.name AS plant_name
     FROM recalls r LEFT JOIN plants p ON p.id = r.plant_id
@@ -245,7 +260,7 @@ app.get('/', (req, res) => {
     const st = fs.statSync(heroImagePath());
     heroPhoto = `/hero-image?v=${Math.floor(st.mtimeMs)}`;
   } catch { /* no hero uploaded yet */ }
-  res.render('index', { stats, recent, heroPhoto });
+  res.render('index', { stats, recent, changes, heroPhoto, lenses: offeredLenses() });
 });
 
 // Serve the uploaded hero image off the volume.
@@ -370,13 +385,24 @@ app.get('/feed.xml', (req, res) => {
 // set of layers, /map?layers=plants,events,recalls is a custom one. The
 // page renders the chosen view's title and controls server-side so a
 // shared link previews correctly; public/map.js takes it from there.
+// A lens with nothing to show reads as broken, so the herd-exits lens is
+// only offered once at least one dispersal listing is loaded.
+function offeredLenses() {
+  const dispersals = db.prepare(`SELECT COUNT(*) AS n FROM dispersals`).get().n;
+  return records.LENSES.filter(l => l.id !== 'exits' || dispersals > 0);
+}
+
 app.get('/map', (req, res) => {
-  const view = records.resolveView(req.query);
+  const lenses = offeredLenses();
+  let view = records.resolveView(req.query);
+  if (view.lens !== 'custom' && !lenses.some(l => l.id === view.lens)) {
+    view = records.resolveView({ ...req.query, lens: lenses[0].id });
+  }
   const lens = records.LENSES.find(l => l.id === view.lens) || null;
   const title = lens ? lens.label : 'Map: custom layers';
   res.render('map', {
     view, lens,
-    lenses: records.LENSES,
+    lenses,
     windows: records.WINDOWS,
     defaultDays: records.DEFAULT_DAYS,
     title,
@@ -388,7 +414,7 @@ app.get('/map', (req, res) => {
     // string can never close the script tag it is embedded in.
     boot: JSON.stringify({
       view,
-      lenses: records.LENSES,
+      lenses,
       layerType: records.LAYER_TYPE,
       defaultDays: records.DEFAULT_DAYS,
     }).replace(/</g, '\\u003c'),
@@ -587,7 +613,13 @@ function buildRecallFilter(query) {
 const EVKEY = `COALESCE(NULLIF(r.event_id, ''), r.recall_number)`;
 
 app.get('/timeline', (req, res) => {
-  const { sql: filterSql, params } = buildRecallFilter(req.query);
+  // By default the feed shows only recalls tied to a plant. openFDA's
+  // dairy search also returns bakeries, snack makers and retailers whose
+  // products merely contain milk; those stay one click away
+  // (?matched=any) instead of filling the page.
+  const matchedMode = ['any', 'no'].includes(req.query.matched) ? req.query.matched : 'yes';
+  const recallQuery = { ...req.query, matched: matchedMode === 'any' ? undefined : matchedMode };
+  const { sql: filterSql, params } = buildRecallFilter(recallQuery);
   const baseFrom = `FROM recalls r LEFT JOIN plants p ON p.id = r.plant_id WHERE ${filterSql}`;
 
   const monthly = db.prepare(`
@@ -647,7 +679,7 @@ app.get('/timeline', (req, res) => {
   // News items respect the firm/state/date filters where they overlap;
   // recall-only filters (class, matched) suppress news entirely.
   let newsItems = [];
-  if (showNews && !req.query.class && !req.query.matched) {
+  if (showNews && !req.query.class && matchedMode !== 'no') {
     const w = ['1=1'];
     const np = [];
     if (req.query.state) { w.push('UPPER(state) = UPPER(?)'); np.push(String(req.query.state)); }
@@ -686,6 +718,7 @@ app.get('/timeline', (req, res) => {
 
   res.render('timeline', {
     filters: req.query,
+    matchedMode,
     monthly,
     topFirms,
     byClass,

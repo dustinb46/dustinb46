@@ -10,4 +10,13 @@ function abs(pathname) {
   return SITE_URL + (pathname.startsWith('/') ? pathname : '/' + pathname);
 }
 
-module.exports = { SITE_URL, abs };
+// Where "Send feedback" and corrections go. Set FEEDBACK_EMAIL in Railway
+// to change it without a code change.
+const FEEDBACK_EMAIL = (process.env.FEEDBACK_EMAIL || 'brunndairy88@gmail.com').trim();
+
+// The companion daily brief, linked from the header and footer. Set
+// HERDSIGNAL_URL in Railway when the brief moves to its own domain;
+// set it to "off" to hide the link.
+const HERDSIGNAL_URL = (process.env.HERDSIGNAL_URL || 'https://dustinb46.github.io/herdsignal').trim();
+
+module.exports = { SITE_URL, abs, FEEDBACK_EMAIL, HERDSIGNAL_URL };

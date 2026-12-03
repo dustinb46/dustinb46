@@ -12,7 +12,8 @@
       <div>
         <p><a href="/plants">Browse plants by state</a><br>
         <a href="/about">About &amp; data sources</a><br>
-        <a href="mailto:brunndairy88@gmail.com?subject=Dairy%20Plant%20Atlas%20feedback">Send feedback</a></p>
+        <% if (briefUrl) { %><a href="<%= briefUrl %>">HerdSignal daily brief</a><br><% } %>
+        <a href="<%= feedbackHref('feedback') %>">Send feedback</a></p>
       </div>
     </div>
   </footer>

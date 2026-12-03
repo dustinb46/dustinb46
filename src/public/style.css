@@ -170,6 +170,25 @@ footer {
 }
 .hero-hints a:hover { background: rgba(255, 255, 255, 0.22); text-decoration: none; }
 
+.hero-lenses { margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.lens-button {
+  display: inline-block; padding: 0.55rem 1rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: #fffaf0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: 600; font-size: 0.95rem; text-decoration: none;
+}
+.lens-button:hover { background: rgba(255, 255, 255, 0.26); text-decoration: none; }
+
+/* ---------- home: plant changes and lookup ---------- */
+.changes-section { margin: 0 0 2.5rem; }
+.changes-section h2 { margin-bottom: 0.5rem; }
+.changes-list { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.changes-list li { padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+.changes-list .muted, .changes-section .muted { color: var(--fg-muted); font-size: 0.88rem; }
+.changes-list li > .muted:first-child { display: block; }
+.lookup-section { margin-top: 2.5rem; }
+.lookup-section .hero-search { margin: 0; box-shadow: var(--shadow); border: 1px solid var(--line); }
+
 /* ---------- stats row ---------- */
 .stats-row {
   display: grid; gap: 1rem;

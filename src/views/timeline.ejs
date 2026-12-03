@@ -3,7 +3,13 @@
 
 <h1>Dairy plant news &amp; recalls</h1>
 <p class="lede">
-  A running feed of FDA enforcement records for U.S. dairy plants — grouped by recall event, linked to the plant where we can identify it. Plant news from press releases and trade reporting will land here too as we wire those sources in.
+  FDA recalls traced to a specific U.S. dairy plant, plus plant openings, closures and expansions.
+  <% if (matchedMode === 'yes') { %>
+  Recalls we can't trace to a plant are left out here, because many are bakeries, snack makers or stores whose products only contain milk.
+  <a href="<%= '?' + new URLSearchParams({ ...filters, matched: 'any' }).toString() %>">Show every FDA recall that mentions dairy</a>.
+  <% } else { %>
+  <a href="<%= '?' + new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([k]) => k !== 'matched'))).toString() %>">Show only recalls traced to a plant</a>.
+  <% } %>
   <% if (typeof lastRecallSync !== 'undefined' && lastRecallSync) { %>
   <br><span class="muted" style="font-size:0.85rem">Recalls last synced from openFDA <% if (typeof lastRecallSyncAgo !== 'undefined' && lastRecallSyncAgo) { %><strong><%= lastRecallSyncAgo %></strong> <% } %>(<%= String(lastRecallSync).slice(0, 10) %>). Auto-syncs daily.</span>
   <% } %>
@@ -37,9 +43,9 @@
     </label>
     <label>Match status
       <select name="matched">
-        <option value=""    <%= !filters.matched ? 'selected' : '' %>>any</option>
-        <option value="yes" <%= filters.matched === 'yes' ? 'selected' : '' %>>matched to plant</option>
-        <option value="no"  <%= filters.matched === 'no'  ? 'selected' : '' %>>unmatched</option>
+        <option value="yes" <%= matchedMode === 'yes' ? 'selected' : '' %>>traced to a plant</option>
+        <option value="any" <%= matchedMode === 'any' ? 'selected' : '' %>>any</option>
+        <option value="no"  <%= matchedMode === 'no'  ? 'selected' : '' %>>not traced</option>
       </select>
     </label>
     <button type="submit">Apply</button>
@@ -65,7 +71,7 @@
 <section class="feed-stats">
   <span><strong><%= total.toLocaleString() %></strong> recall event<%= total === 1 ? '' : 's' %></span>
   <span class="sep">·</span>
-  <span><strong><%= matched.toLocaleString() %></strong> matched</span>
+  <span><strong><%= matched.toLocaleString() %></strong> traced to a plant</span>
   <span class="sep">·</span>
   <span><strong><%= (typeof newsTotal !== 'undefined' ? newsTotal : 0).toLocaleString() %></strong> news item<%= newsTotal === 1 ? '' : 's' %></span>
   <span class="sep">·</span>

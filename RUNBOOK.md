@@ -72,6 +72,11 @@ Add `?token=<ADMIN_TOKEN>` to the URL (the token is in Railway Variables):
 - **No backup of the database exists.** Railway volume backups need the
   Pro plan. Until there is a copy somewhere else, a deleted volume means
   re-running every ingest and geocode from scratch.
+  Partial cover: `scripts/rematch-recalls.js` (runs on every start) copies
+  the database to `/data/backups/` before it changes any recall match and
+  keeps the newest five. That copy lives on the same volume, so it guards
+  against a bad rematch, not a lost volume. Take an off-site copy before
+  any deploy that changes data.
 - **No uptime alert.** The July 2026 outage went unnoticed for four
   months. A free monitor on the live URL would have emailed the same day.
 - **Some co-op milk supply listings are still counted as plants.** IMS

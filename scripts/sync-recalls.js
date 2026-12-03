@@ -45,8 +45,32 @@ function normalize(s) {
     .trim();
 }
 
+// Words that say what kind of business a firm is, or where it is, but
+// not which one. Two firms that share only these ("Mars Chocolate North
+// America" and "Dairy Farmers of America", "Taylor Fresh Foods" and
+// "Fresh Dairy Inc") are not the same firm, so these never count toward
+// a name match. State names are here for the same reason.
+const GENERIC = new Set(`
+  america american americas north south east west central national united us
+  farm farms fm fms creamery creameries cry cheese cheeses milk products product
+  organic organics fresh family made supply chain ice cream plant dy
+  companies markets market super beverage beverages salads specialty specialties
+  international distributors distributing distribution sales services enterprises
+  industries ingredients processing processors manufacturing new btu rs tr
+  alabama alaska arizona arkansas california colorado connecticut delaware florida
+  georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine
+  maryland massachusetts michigan minnesota mississippi missouri montana nebraska
+  nevada hampshire jersey mexico york carolina dakota ohio oklahoma oregon
+  pennsylvania rhode island tennessee texas utah vermont virginia washington
+  wisconsin wyoming puerto rico columbia
+`.split(/\s+/).filter(Boolean));
+
 function tokenSet(s) {
   return new Set(normalize(s).split(' ').filter(t => t.length >= 3));
+}
+
+function distinctive(tokens) {
+  return new Set([...tokens].filter(t => !GENERIC.has(t)));
 }
 
 function jaccard(a, b) {
@@ -56,39 +80,64 @@ function jaccard(a, b) {
   return inter / (a.size + b.size - inter);
 }
 
-function matchPlant(firmName, firmCity, firmState, plants) {
-  const fnTokens = tokenSet(firmName);
-  if (!fnTokens.size) return null;
-  const firmStateAbbr = normState(firmState);
-  let best = null;
-  for (const p of plants) {
-    const candidates = [p.name];
-    if (p.parent_company && p.parent_company !== p.name) candidates.push(p.parent_company);
-    let nameScore = 0;
-    for (const c of candidates) {
-      const cScore = jaccard(fnTokens, tokenSet(c));
-      if (cScore > nameScore) nameScore = cScore;
-    }
-    if (!nameScore) continue;
-    let score = nameScore;
-    // Geography bonus / penalty.
-    if (firmStateAbbr && p.state) {
-      if (firmStateAbbr === p.state.toUpperCase()) {
-        score += 0.2;
-      } else {
-        // Cross-state mismatches are a strong signal that this is the
-        // wrong plant. Penalize but don't zero out, since the recalling
-        // firm's HQ state often differs from the manufacturing plant's
-        // state — we want to lose to a same-state competitor, not block
-        // every cross-state match.
-        score -= 0.15;
-      }
-    }
-    if (firmCity && p.city && firmCity.toLowerCase() === p.city.toLowerCase()) {
-      score += 0.15;
-    }
-    if (!best || score > best.score) best = { plant: p, score, nameScore };
+// How alike two firm names are, 0 to 1, on the words that identify a firm.
+// When neither name has any such word ("California Dairies Inc."), only an
+// exact match of the whole cleaned name counts.
+function nameSimilarity(a, b) {
+  const ta = tokenSet(a), tb = tokenSet(b);
+  const da = distinctive(ta), db = distinctive(tb);
+  if (!da.size && !db.size) {
+    const na = normalize(a), nb = normalize(b);
+    return na && na === nb ? 1 : 0;
   }
+  return jaccard(da, db);
+}
+
+// Minimum name similarity before geography is even considered.
+const MIN_NAME = 0.5;
+// Minimum final score for a match to be stored against a plant.
+const MATCH_THRESHOLD = 0.6;
+
+// Match a recalling firm to one plant, or return null.
+//
+// A recall names the firm that recalled the product, which is often a
+// brand owner, retailer or distributor, not the plant that made it. A
+// wrong match prints a plant's name over someone else's recall, so the
+// rules lean hard toward "not identified":
+//   - the names must share identifying words (MIN_NAME), not just
+//     "Farms", "America" or a state name;
+//   - the plant must be in the firm's state when the firm's state is
+//     known; with no state, only an exact plant-name match counts;
+//   - a match through the parent company alone needs the same state;
+//   - if several plants tie and none is in the firm's city, the recall
+//     cannot be pinned to one of them and is left unmatched.
+function matchPlant(firmName, firmCity, firmState, plants) {
+  if (!tokenSet(firmName).size) return null;
+  const firmStateAbbr = normState(firmState);
+  const city = (firmCity || '').trim().toLowerCase();
+  const scored = [];
+  for (const p of plants) {
+    const plantState = (p.state || '').toUpperCase();
+    if (firmStateAbbr && plantState && firmStateAbbr !== plantState) continue;
+    const byName = nameSimilarity(firmName, p.name);
+    const byParent = p.parent_company && p.parent_company !== p.name
+      ? nameSimilarity(firmName, p.parent_company) : 0;
+    const viaParent = byParent > byName;
+    const nameScore = Math.max(byName, byParent);
+    if (nameScore < MIN_NAME) continue;
+    const sameState = Boolean(firmStateAbbr && plantState === firmStateAbbr);
+    if (!sameState && (viaParent || nameScore < 1)) continue;
+    const cityMatch = Boolean(city && p.city && city === p.city.trim().toLowerCase());
+    let score = nameScore;
+    if (sameState) score += 0.2;
+    if (cityMatch) score += 0.15;
+    scored.push({ plant: p, score, nameScore, cityMatch, viaParent });
+  }
+  if (!scored.length) return null;
+  scored.sort((a, b) => b.score - a.score);
+  const best = scored[0];
+  const tied = scored.filter(s => Math.abs(s.score - best.score) < 1e-9);
+  if (tied.length > 1 && !best.cityMatch) return null;
   return best;
 }
 
@@ -98,7 +147,10 @@ function fmtDate(d) {
   return `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`;
 }
 
-module.exports = { normState, normalize, jaccard, matchPlant, fmtDate, STATE_NAME_TO_ABBR };
+module.exports = {
+  normState, normalize, jaccard, nameSimilarity, matchPlant, fmtDate,
+  STATE_NAME_TO_ABBR, MATCH_THRESHOLD,
+};
 
 // Everything below touches the DB and network; only run it as a script.
 if (require.main !== module) return;
@@ -181,10 +233,10 @@ const { db } = require('../src/db');
       for (const r of rows) {
         const match = matchPlant(r.recalling_firm, r.city, r.state, plants);
         let plant_id = null, match_confidence = null, match_method = 'unmatched';
-        if (match && match.score >= 0.35) {
+        if (match && match.score >= MATCH_THRESHOLD) {
           plant_id = match.plant.id;
           match_confidence = Math.min(1, match.score);
-          match_method = match.score >= 0.7 ? 'name+geo' : 'name';
+          match_method = match.cityMatch || match.score >= 0.9 ? 'name+geo' : 'name';
           matched++;
         } else {
           unmatched++;
