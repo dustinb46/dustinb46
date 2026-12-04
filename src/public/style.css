@@ -108,7 +108,7 @@ footer {
 .hero {
   position: relative;
   margin: -1.5rem -1.5rem 2rem;     /* break out of main's padding */
-  padding: 5rem 1.5rem 4.5rem;
+  padding: 3rem 1.5rem 2.75rem;
   /* Photo (if any) over the gradient base; gradient shows if photo absent. */
   background-color: #1a3d23;
   background-image: var(--hero-photo, none), var(--hero-gradient);
@@ -135,10 +135,10 @@ footer {
 }
 .hero h1 {
   color: #fffaf0; font-size: clamp(2rem, 4.5vw, 3.2rem);
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.6rem;
 }
 .hero-lede {
-  font-size: 1.1rem; max-width: 60ch; margin: 0 auto 2rem;
+  font-size: 1.1rem; max-width: 60ch; margin: 0 auto 1.5rem;
   color: #f0ece3;
 }
 .hero-search {
@@ -207,6 +207,7 @@ footer {
 .stats-row span { color: var(--fg-muted); font-size: 0.88rem; }
 
 /* ---------- map ---------- */
+.map-section { margin: 0 0 2.5rem; }
 .map-section h2 { margin-bottom: 0.25rem; }
 .map-section .muted { color: var(--fg-muted); margin: 0 0 0.85rem; font-size: 0.9rem; }
 .plant-map {
