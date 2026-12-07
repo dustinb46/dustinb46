@@ -751,3 +751,5 @@ td.nowrap { white-space: nowrap; }
 
 .map-more { margin: 0.6rem 0 0; font-size: 0.92rem; }
 .atlas-freshness { font-size: 0.82rem; margin: 0.5rem 0 0; }
+
+.plant-correction { margin: 2.5rem 0 0; color: var(--fg-muted); font-size: 0.92rem; }

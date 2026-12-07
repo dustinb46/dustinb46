@@ -12,7 +12,7 @@ function abs(pathname) {
 
 // Where "Send feedback" and corrections go. Set FEEDBACK_EMAIL in Railway
 // to change it without a code change.
-const FEEDBACK_EMAIL = (process.env.FEEDBACK_EMAIL || 'brunndairy88@gmail.com').trim();
+const FEEDBACK_EMAIL = (process.env.FEEDBACK_EMAIL || 'dustin@herdsignal.ai').trim();
 
 // The companion daily brief, linked from the header and footer. Set
 // HERDSIGNAL_URL in Railway when the brief moves to its own domain;
