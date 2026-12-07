@@ -14,7 +14,7 @@
   <br><span class="muted" style="font-size:0.85rem">Recalls last synced from openFDA <% if (typeof lastRecallSyncAgo !== 'undefined' && lastRecallSyncAgo) { %><strong><%= lastRecallSyncAgo %></strong> <% } %>(<%= String(lastRecallSync).slice(0, 10) %>). Auto-syncs daily.</span>
   <% } %>
   <% if (typeof newsMeta !== 'undefined' && newsMeta && newsMeta.n) { %>
-  <br><span class="muted" style="font-size:0.85rem"><strong><%= newsMeta.n %></strong> curated news item<%= newsMeta.n === 1 ? '' : 's' %><% if (newsMeta.latest) { %>, latest <strong><%= newsMeta.latest %></strong><% } %>. News is hand-curated for now.</span>
+  <br><span class="muted" style="font-size:0.85rem"><strong><%= newsMeta.n %></strong> plant news item<%= newsMeta.n === 1 ? "" : "s" %><% if (newsMeta.latest) { %>, latest <strong><%= newsMeta.latest %></strong><% } %>. Entered by hand and picked daily from the HerdSignal brief, each with its source.</span>
   <% } %>
 </p>
 

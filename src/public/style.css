@@ -180,6 +180,8 @@ footer {
 .lens-button:hover { background: rgba(255, 255, 255, 0.26); text-decoration: none; }
 
 /* ---------- home: plant changes and lookup ---------- */
+.hero-source { margin: 1.25rem 0 0; font-size: 0.85rem; color: #f0ece3; opacity: 0.85; }
+.freshness { margin: 0 0 0.5rem; }
 .changes-section { margin: 0 0 2.5rem; }
 .changes-section h2 { margin-bottom: 0.5rem; }
 .changes-list { list-style: none; margin: 0 0 0.75rem; padding: 0; }
@@ -748,3 +750,4 @@ td.nowrap { white-space: nowrap; }
 .popup-links .sep { color: var(--fg-muted); margin: 0 0.15rem; }
 
 .map-more { margin: 0.6rem 0 0; font-size: 0.92rem; }
+.atlas-freshness { font-size: 0.82rem; margin: 0.5rem 0 0; }

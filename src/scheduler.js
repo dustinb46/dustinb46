@@ -32,6 +32,13 @@ const JOBS = [
       env: { APPLY: '1' },
     },
   },
+  {
+    // Plant openings, closures and expansions from the HerdSignal brief.
+    name: 'herdsignal-news',
+    source: 'herdsignal',
+    intervalHours: 24,
+    script: 'scripts/sync-herdsignal-news.js',
+  },
 ];
 
 function hoursSinceLast(source) {

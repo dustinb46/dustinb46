@@ -260,7 +260,7 @@ app.get('/', (req, res) => {
     const st = fs.statSync(heroImagePath());
     heroPhoto = `/hero-image?v=${Math.floor(st.mtimeMs)}`;
   } catch { /* no hero uploaded yet */ }
-  res.render('index', { stats, recent, changes, heroPhoto, lenses: offeredLenses() });
+  res.render('index', { stats, recent, changes, heroPhoto, lenses: offeredLenses(), fresh: freshness() });
 });
 
 // Serve the uploaded hero image off the volume.
@@ -387,6 +387,19 @@ app.get('/feed.xml', (req, res) => {
 // shared link previews correctly; public/map.js takes it from there.
 // A lens with nothing to show reads as broken, so the herd-exits lens is
 // only offered once at least one dispersal listing is loaded.
+// When the automatic feeds last ran, and the newest plant change on file,
+// for the "last updated" lines on the home page and the map.
+function freshness() {
+  const run = db.prepare(`SELECT MAX(finished_at) AS at FROM ingest_runs
+    WHERE source IN ('openfda', 'herdsignal') AND finished_at IS NOT NULL`).get();
+  const news = db.prepare(`SELECT MAX(event_date) AS d FROM news_items
+    WHERE event_date <= date('now')`).get();
+  return {
+    checked: run && run.at ? String(run.at).slice(0, 10) : null,
+    newestChange: news && news.d ? news.d : null,
+  };
+}
+
 function offeredLenses() {
   const dispersals = db.prepare(`SELECT COUNT(*) AS n FROM dispersals`).get().n;
   return records.LENSES.filter(l => l.id !== 'exits' || dispersals > 0);
@@ -403,6 +416,7 @@ app.get('/map', (req, res) => {
   res.render('map', {
     view, lens,
     lenses,
+    fresh: freshness(),
     windows: records.WINDOWS,
     defaultDays: records.DEFAULT_DAYS,
     title,

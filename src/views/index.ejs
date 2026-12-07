@@ -5,12 +5,13 @@
   <div class="hero-overlay"></div>
   <div class="hero-inner">
     <h1>Where the milk goes.</h1>
-    <p class="hero-lede">U.S. dairy plants: who runs them, and what's changing.</p>
+    <p class="hero-lede">Tracking U.S. dairy plants: openings, closures, expansions and recalls.</p>
     <p class="hero-lenses">
       <% lenses.forEach(function (l) { %>
         <a class="lens-button" href="/map?lens=<%= l.id %>"><%= l.label %></a>
       <% }) %>
     </p>
+    <p class="hero-source">Built from public FDA, USDA and state records. Not affiliated with any co-op or processor.</p>
   </div>
 </section>
 
@@ -36,6 +37,12 @@
 <% if (changes && changes.length) { %>
 <section class="changes-section">
   <h2>Recent plant changes</h2>
+  <% if (fresh && (fresh.checked || fresh.newestChange)) { %>
+  <p class="muted freshness">
+    <% if (fresh.checked) { %>Last updated <%= fresh.checked %>.<% } %>
+    <% if (fresh.newestChange) { %>Newest plant change <%= fresh.newestChange %>.<% } %>
+  </p>
+  <% } %>
   <ul class="changes-list">
     <% changes.forEach(function (c) { %>
       <li>

@@ -78,6 +78,12 @@
         <li data-key="dispersals"<%= on('dispersals') ? '' : ' hidden' %>><span class="pin pin-dispersal" aria-hidden="true"></span> Herd dispersal</li>
         <li data-key="recalls"<%= on('recalls') ? '' : ' hidden' %>><span class="pin pin-recall" aria-hidden="true"></span> Recall matched to a plant</li>
       </ul>
+      <% if (typeof fresh !== 'undefined' && fresh && (fresh.checked || fresh.newestChange)) { %>
+      <p class="atlas-freshness muted">
+        <% if (fresh.checked) { %>Last updated <%= fresh.checked %>.<% } %>
+        <% if (fresh.newestChange) { %>Newest plant change <%= fresh.newestChange %>.<% } %>
+      </p>
+      <% } %>
       <noscript>
         <p class="atlas-empty">
           The map needs JavaScript. The same information is on the

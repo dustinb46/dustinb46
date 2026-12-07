@@ -294,7 +294,9 @@ const newsTxn = db.transaction(() => {
     keptFingerprints.push(fingerprint);
     newsWritten++;
   }
-  // The CSV is the whole source of truth for news. An item's identity is
+  // The CSV is the whole source of truth for hand-entered news. Items
+  // pulled from the HerdSignal brief (added_by='herdsignal') are owned by
+  // scripts/sync-herdsignal-news.js and are never pruned here. An item's identity is
   // its date + headline, so correcting either one in the CSV would
   // otherwise leave the old version behind as a duplicate. Drop rows the
   // CSV no longer contains — but never when the CSV loaded nothing, so a
@@ -302,7 +304,8 @@ const newsTxn = db.transaction(() => {
   if (keptFingerprints.length) {
     const marks = keptFingerprints.map(() => '?').join(',');
     const gone = db.prepare(
-      `DELETE FROM news_items WHERE fingerprint NOT IN (${marks})`
+      `DELETE FROM news_items WHERE fingerprint NOT IN (${marks})
+         AND COALESCE(added_by, '') <> 'herdsignal'`
     ).run(...keptFingerprints).changes;
     if (gone) console.log(`[load-seeds] news_items: removed ${gone} row(s) no longer in the CSV`);
   }
