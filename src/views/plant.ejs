@@ -65,7 +65,12 @@
         No map pin for this listing yet.
       <% } %>
     </p>
-    <a class="btn-maps" href="<%= mapsUrl %>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    <span class="btn-row">
+      <% if (typeof satellite !== 'undefined' && satellite) { %>
+        <a class="btn-maps" href="<%= satellite %>" target="_blank" rel="noopener noreferrer">Google satellite view</a>
+      <% } %>
+      <a class="btn-maps<%= (typeof satellite !== 'undefined' && satellite) ? ' btn-quiet' : '' %>" href="<%= mapsUrl %>" target="_blank" rel="noopener noreferrer">Find it on Google Maps</a>
+    </span>
   </div>
 </section>
 

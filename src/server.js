@@ -10,6 +10,7 @@ const naming = require('./naming');
 const { stateName } = require('./states');
 const { agoLabel } = require('./time');
 const records = require('./records');
+const mapSearch = require('./map-search');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -260,7 +261,8 @@ app.get('/', (req, res) => {
     const st = fs.statSync(heroImagePath());
     heroPhoto = `/hero-image?v=${Math.floor(st.mtimeMs)}`;
   } catch { /* no hero uploaded yet */ }
-  res.render('index', { stats, recent, changes, heroPhoto, lenses: offeredLenses(), fresh: freshness() });
+  res.render('index', { stats, recent, changes, heroPhoto, lenses: offeredLenses(), fresh: freshness(),
+    q: String(req.query.q || '').trim().slice(0, 120) });
 });
 
 // Serve the uploaded hero image off the volume.
@@ -284,7 +286,7 @@ app.get('/api/plants/geo.json', (_req, res) => {
   const now = Date.now();
   if (!geoCache || (now - geoCacheTs) > 60 * 60 * 1000) {
     const rows = db.prepare(`
-      SELECT plant_code, name, city, state, category, parent_company, lat, lon
+      SELECT plant_code, name, address, city, state, category, parent_company, lat, lon
       FROM plants
       WHERE lat IS NOT NULL AND lon IS NOT NULL
     `).all();
@@ -298,8 +300,12 @@ app.get('/api/plants/geo.json', (_req, res) => {
       if (!g) {
         g = { lat: r.lat, lon: r.lon, city: naming.displayCity(r.city), state: r.state,
               name: naming.displayName(r.name), category: r.category,
-              kind: 'supply', parent: r.parent_company || null, codes: [] };
+              kind: 'supply', parent: r.parent_company || null, codes: [],
+              addr: !!r.address, address: r.address || null };
         groups.set(fk, g);
+      } else if (!g.addr && r.address) {
+        // Prefer a street-address pin over a town pin for the whole site.
+        g.lat = r.lat; g.lon = r.lon; g.addr = true; g.address = r.address;
       }
       // The /map radius count groups plants by operator; take the parent
       // company from whichever code in the facility has one.
@@ -314,6 +320,14 @@ app.get('/api/plants/geo.json', (_req, res) => {
         g.name = naming.displayName(r.name);
         g.category = r.category;
       }
+    }
+    // Google Maps link, built from the real pin before the jitter below
+    // nudges shared-centroid pins apart.
+    for (const g of groups.values()) {
+      const link = mapSearch.googleMapsLink({ lat: g.lat, lon: g.lon, hasAddress: g.addr,
+        name: g.name, address: g.address, city: g.city, state: g.state });
+      g.gmaps = link ? link.url : null;
+      delete g.address;
     }
     // Tiny lat/lon jitter when multiple distinct facilities share an
     // exact city centroid, so they don't render perfectly on top of
@@ -447,6 +461,32 @@ app.get('/api/plants.json', (req, res) => {
   res.json({ count: rows.length, plants: rows });
 });
 
+// Home page map search: which plant codes to light up for one search box
+// entry, with enough detail to list the ones that have no map pin.
+app.get('/api/map-search.json', (req, res) => {
+  const found = mapSearch.searchMap(db, req.query.q);
+  const detail = db.prepare(`SELECT plant_code, name, city, state, lat, lon
+    FROM plants WHERE plant_code = ?`);
+  const results = found.codes.map(code => {
+    const p = detail.get(code);
+    return p && {
+      plant_code: p.plant_code,
+      name: naming.displayName(p.name),
+      city: naming.displayCity(p.city),
+      state: p.state,
+      has_pin: p.lat != null && p.lon != null,
+    };
+  }).filter(Boolean);
+  if (found.q) {
+    try {
+      logSearch.run(found.q, null, null, results.length, found.brands.length, 0);
+    } catch (e) { /* never block a search on logging */ }
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ q: found.q, count: results.length, truncated: found.truncated,
+             brands: found.brands, results });
+});
+
 app.get('/search', (req, res) => {
   const q = (req.query.q || '').trim();
   const state = (req.query.state || '').trim().toUpperCase();
@@ -552,6 +592,9 @@ app.get('/plant/:code', (req, res) => {
   res.render('plant', {
     plant,
     kind,
+    satellite: (plant.address && plant.lat != null && plant.lon != null)
+      ? mapSearch.googleMapsLink({ lat: plant.lat, lon: plant.lon, hasAddress: true }).url
+      : null,
     kindNote: naming.kindNote(kind),
     shownName,
     shownCity,
