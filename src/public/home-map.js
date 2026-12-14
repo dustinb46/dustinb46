@@ -2,8 +2,8 @@
 //
 // A search lights up the matching plants on the map (orange rings), zooms
 // to them and lists them beside the map. Each pin's popup links to Google
-// Maps: straight to satellite view when the pin came from a street address,
-// or a Google search for the plant when we only know its town.
+// Maps, where Google finds the plant by name and address and opens it in
+// satellite view.
 (function () {
   'use strict';
   var el = document.getElementById('plant-map');
@@ -50,12 +50,8 @@
 
   function mapsLinkHtml(g) {
     if (!g.gmaps) return '';
-    if (g.addr) {
-      return '<p class="popup-maps"><a href="' + esc(g.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-        'Satellite view in Google Maps</a></p>';
-    }
     return '<p class="popup-maps"><a href="' + esc(g.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-      'Find it on Google Maps</a><br><span class="muted">This pin marks the town, not the building.</span></p>';
+      'Satellite view in Google Maps</a></p>';
   }
 
   function popupHtml(g) {
@@ -90,14 +86,12 @@
     clearBtn.hidden = true;
     input.value = '';
     setUrl('');
-    if (map.hasLayer(satellite)) { map.removeLayer(satellite); street.addTo(map); }
     map.setView(US_VIEW.center, US_VIEW.zoom);
   }
 
   function focusGroup(g) {
     if (!g || !g.hit) return;
-    var zoom = g.addr ? 17 : 12;
-    map.setView([g.lat, g.lon], Math.max(map.getZoom(), zoom));
+    map.setView([g.lat, g.lon], Math.max(map.getZoom(), 13));
     g.hit.openPopup();
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -154,7 +148,7 @@
         html += '<li><button type="button" data-hit="' + i + '"><span class="r-name">' + esc(g.name) +
           '</span><span class="r-place">' + esc(placeLine(g)) + '</span></button>' +
           (g.gmaps ? '<a class="r-sat" href="' + esc(g.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-            (g.addr ? 'Satellite' : 'Google Maps') + '</a>' : '') + '</li>';
+            'Satellite</a>' : '') + '</li>';
       });
       noPin.slice(0, Math.max(0, LIST_MAX - hitGroups.length)).forEach(function (r) {
         html += '<li class="r-nopin"><a href="/plant/' + encodeURIComponent(r.plant_code) + '">' +
@@ -178,9 +172,7 @@
     if (!hitGroups.length) return;
     if (hitGroups.length === 1) {
       var g = hitGroups[0];
-      // One plant with a street-address pin: show it from above right here.
-      if (g.addr && !map.hasLayer(satellite)) { map.removeLayer(street); satellite.addTo(map); }
-      map.setView([g.lat, g.lon], g.addr ? 17 : 12);
+      map.setView([g.lat, g.lon], 13);
       g.hit.openPopup();
     } else {
       map.fitBounds(hitsLayer.getBounds(), { padding: [30, 30], maxZoom: 12 });

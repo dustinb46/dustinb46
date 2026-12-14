@@ -592,9 +592,8 @@ app.get('/plant/:code', (req, res) => {
   res.render('plant', {
     plant,
     kind,
-    satellite: (plant.address && plant.lat != null && plant.lon != null)
-      ? mapSearch.googleMapsLink({ lat: plant.lat, lon: plant.lon, hasAddress: true }).url
-      : null,
+    satellite: (mapSearch.googleMapsLink({ lat: plant.lat, lon: plant.lon, hasAddress: !!plant.address,
+      name: shownName, address: plant.address, city: shownCity, state: plant.state }) || {}).url || null,
     kindNote: naming.kindNote(kind),
     shownName,
     shownCity,

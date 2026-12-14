@@ -235,8 +235,7 @@
     var maps = '';
     if (p.gmaps) {
       maps = '<p class="popup-maps"><a href="' + esc(p.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-        (p.addr ? 'Satellite view in Google Maps' : 'Find it on Google Maps') + '</a>' +
-        (p.addr ? '' : '<br><span class="muted">This pin marks the town, not the building.</span>') + '</p>';
+        'Satellite view in Google Maps</a></p>';
     }
     return head + body + maps;
   }

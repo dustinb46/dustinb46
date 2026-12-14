@@ -62,19 +62,24 @@ test('results stop at the limit and say so', () => {
   assert.equal(r.truncated, true);
 });
 
-test('a street-address pin links to Google satellite view at the pin', () => {
-  const l = googleMapsLink({ lat: 44.7712345678, lon: -90.6, hasAddress: true, name: 'X' });
+test('a plant links to a Google search for it, on the satellite layer', () => {
+  const l = googleMapsLink({ lat: 44.77, lon: -90.6, hasAddress: true,
+    name: 'Grassland Dairy Products', address: 'N8790 Fairground Ave', city: 'Greenwood', state: 'WI' });
   assert.equal(l.precise, true);
-  assert.equal(l.url,
-    'https://www.google.com/maps/@?api=1&map_action=map&center=44.771235%2C-90.6&zoom=18&basemap=satellite');
+  assert.equal(l.url, 'https://www.google.com/maps?q=Grassland%20Dairy%20Products%20N8790%20Fairground%20Ave%20Greenwood%20WI&t=k');
 });
 
-test('a town-only pin links to a Google search for the plant instead', () => {
+test('a town-only plant still gets the satellite search link', () => {
   const l = googleMapsLink({ lat: 43.3, lon: -90.4, hasAddress: false,
     name: 'Foremost Farms USA', city: 'Richland Center', state: 'WI' });
   assert.equal(l.precise, false);
+  assert.equal(l.url, 'https://www.google.com/maps?q=Foremost%20Farms%20USA%20Richland%20Center%20WI&t=k');
+});
+
+test('with no name the link opens satellite view at the pin', () => {
+  const l = googleMapsLink({ lat: 44.7712345678, lon: -90.6 });
   assert.equal(l.url,
-    'https://www.google.com/maps/search/?api=1&query=Foremost%20Farms%20USA%20Richland%20Center%20WI');
+    'https://www.google.com/maps/@?api=1&map_action=map&center=44.771235%2C-90.6&zoom=18&basemap=satellite');
 });
 
 test('no coordinates and no name gives no link', () => {

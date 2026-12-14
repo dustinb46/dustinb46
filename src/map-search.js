@@ -5,8 +5,8 @@
 // full-text index the /search page uses), any alias code, and brands, which
 // are followed through their plant mappings to the plants that make them.
 //
-// googleMapsLink() builds the "see it from above" link for a pin. No API key:
-// these are plain Google Maps URLs (developers.google.com/maps/documentation/urls).
+// googleMapsLink() builds the "see it from above" link for a plant. No API
+// key: it is a plain Google Maps address.
 
 const MAX_RESULTS = 200;
 
@@ -21,26 +21,28 @@ function ftsQuery(raw) {
 
 function round6(n) { return Math.round(n * 1e6) / 1e6; }
 
-// A pin placed from a street address sits on or near the building, so the
-// link opens Google's satellite view right on it. A pin that only knows the
-// town would show the middle of town from above, which is no use, so that
-// link asks Google to find the plant by name instead; the satellite button
-// is one tap away in Google Maps.
+// Google Maps finds a plant by its name and address far better than our own
+// pins do: many pins only know the town, and even street-address pins from
+// the free geocoder can land a few blocks off. So the link hands Google the
+// name and address and asks for the satellite layer (t=k). Google drops the
+// pin on the plant itself. With no name to search, fall back to the pin.
 function googleMapsLink({ lat, lon, hasAddress, name, address, city, state }) {
-  if (hasAddress && Number.isFinite(lat) && Number.isFinite(lon)) {
+  const query = [name, address, city, state].filter(Boolean).join(' ');
+  if (name && query) {
+    return {
+      precise: !!hasAddress,
+      url: 'https://www.google.com/maps?q=' + encodeURIComponent(query) + '&t=k',
+    };
+  }
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
     const center = `${round6(lat)},${round6(lon)}`;
     return {
-      precise: true,
+      precise: false,
       url: 'https://www.google.com/maps/@?api=1&map_action=map&center='
         + encodeURIComponent(center) + '&zoom=18&basemap=satellite',
     };
   }
-  const query = [name, address, city, state].filter(Boolean).join(' ');
-  if (!query) return null;
-  return {
-    precise: false,
-    url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query),
-  };
+  return null;
 }
 
 function searchMap(db, raw, { limit = MAX_RESULTS } = {}) {
