@@ -32,6 +32,9 @@
     { attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', maxZoom: 19 }
   );
   street.addTo(map);
+  // Search hits draw above the pins and cluster bubbles so they stand out.
+  map.createPane('hits');
+  map.getPane('hits').style.zIndex = 650;
 
   var plantsLayer = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 });
   var supplyLayer = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 });
@@ -122,7 +125,7 @@
       if (!g) { noPin.push(r); return; }
       if (g.hit) return;
       g.hit = L.circleMarker([g.lat, g.lon], {
-        radius: 11, weight: 3, color: '#c2541b', fillColor: '#e3b94e', fillOpacity: 0.85,
+        pane: 'hits', radius: 11, weight: 3, color: '#c2541b', fillColor: '#e3b94e', fillOpacity: 0.85,
       }).bindPopup(popupHtml(g));
       hitsLayer.addLayer(g.hit);
       hitGroups.push(g);
@@ -213,7 +216,8 @@
       hitsLayer.addTo(map);
       L.control.layers({ 'Street': street, 'Satellite': satellite },
         { 'Plants': plantsLayer, 'Milk supply listings': supplyLayer },
-        { collapsed: false, position: 'topright' }).addTo(map);
+        // Folded into a button on phones so it doesn't cover the popups.
+        { collapsed: window.innerWidth < 700, position: 'topright' }).addTo(map);
       loaded = true;
       if (!groups.length) {
         el.insertAdjacentHTML('beforeend', '<div class="map-empty">No plants geocoded yet.</div>');
