@@ -199,7 +199,7 @@
 
   // ---------- load ----------
 
-  fetch('/api/plants/geo.json')
+  fetch('/api/plants/geo.json?v=2')
     .then(function (r) { return r.json(); })
     .then(function (data) {
       groups = data.plants || [];

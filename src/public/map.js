@@ -562,7 +562,7 @@
   }
 
   function loadPlants() {
-    return getJson('/api/plants/geo.json').then(function (data) {
+    return getJson('/api/plants/geo.json?v=2').then(function (data) {
       // Older servers send no kind; treat those groups as plants.
       var all = data.plants || [];
       facilities = all.filter(function (p) { return p.kind !== 'supply'; });
