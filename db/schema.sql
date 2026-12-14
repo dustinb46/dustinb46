@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS plants (
   lat             REAL,                        -- city centroid lat (geocoded)
   lon             REAL,                        -- city centroid lon (geocoded)
   geocoded_at     TEXT,                        -- ISO timestamp of last geocode
+  pin_source      TEXT,                        -- 'census-address' when data/pins set the pin
   created_at      TEXT DEFAULT (datetime('now')),
   updated_at      TEXT DEFAULT (datetime('now'))
 );

@@ -54,7 +54,7 @@
   function mapsLinkHtml(g) {
     if (!g.gmaps) return '';
     return '<p class="popup-maps"><a href="' + esc(g.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-      'Satellite view in Google Maps</a></p>';
+      'Open in Google Maps</a></p>';
   }
 
   function popupHtml(g) {
@@ -136,12 +136,14 @@
     var total = hitGroups.length + noPin.length;
     if (!total) {
       html = '<p class="map-results-head">No plants match <strong>' + esc(q) + '</strong>. ' +
-        'Try a plant code, a town or an operator, or <a href="/search?q=' + encodeURIComponent(q) +
-        '">run the full search</a>.</p>';
+        'Try a plant code, a town, an operator or a brand.</p>';
     } else {
-      html = '<p class="map-results-head"><strong>' + total + (data.truncated ? '+' : '') + '</strong> ' +
-        (total === 1 ? 'match' : 'matches') + ' for <strong>' + esc(q) + '</strong>' +
-        (hitGroups.length && noPin.length ? ', ' + hitGroups.length + ' on the map' : '') + '.</p>';
+      html = data.partial
+        ? '<p class="map-results-head">No plant matches every word of <strong>' + esc(q) + '</strong>. ' +
+          '<strong>' + total + '</strong> close ' + (total === 1 ? 'match' : 'matches') + ':</p>'
+        : '<p class="map-results-head"><strong>' + total + (data.truncated ? '+' : '') + '</strong> ' +
+          (total === 1 ? 'match' : 'matches') + ' for <strong>' + esc(q) + '</strong>' +
+          (hitGroups.length && noPin.length ? ', ' + hitGroups.length + ' on the map' : '') + '.</p>';
       if (data.brands && data.brands.length) {
         html += '<p class="muted map-results-brands">Includes plants that make ' +
           data.brands.slice(0, 3).map(function (b) { return esc(b.name); }).join(', ') + '.</p>';
@@ -151,7 +153,7 @@
         html += '<li><button type="button" data-hit="' + i + '"><span class="r-name">' + esc(g.name) +
           '</span><span class="r-place">' + esc(placeLine(g)) + '</span></button>' +
           (g.gmaps ? '<a class="r-sat" href="' + esc(g.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-            'Satellite</a>' : '') + '</li>';
+            'Google Maps</a>' : '') + '</li>';
       });
       noPin.slice(0, Math.max(0, LIST_MAX - hitGroups.length)).forEach(function (r) {
         html += '<li class="r-nopin"><a href="/plant/' + encodeURIComponent(r.plant_code) + '">' +

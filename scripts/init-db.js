@@ -35,6 +35,7 @@ function ensureColumn(table, column, type) {
 ensureColumn('plants', 'lat', 'REAL');
 ensureColumn('plants', 'lon', 'REAL');
 ensureColumn('plants', 'geocoded_at', 'TEXT');
+ensureColumn('plants', 'pin_source', 'TEXT');
 ensureColumn('recalls', 'event_id', 'TEXT');
 // Index created here (not in schema.sql) so it runs after the column is
 // guaranteed to exist on pre-existing databases.

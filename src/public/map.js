@@ -235,7 +235,7 @@
     var maps = '';
     if (p.gmaps) {
       maps = '<p class="popup-maps"><a href="' + esc(p.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
-        'Satellite view in Google Maps</a></p>';
+        'Open in Google Maps</a></p>';
     }
     return head + body + maps;
   }

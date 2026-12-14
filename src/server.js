@@ -286,7 +286,7 @@ app.get('/api/plants/geo.json', (_req, res) => {
   const now = Date.now();
   if (!geoCache || (now - geoCacheTs) > 60 * 60 * 1000) {
     const rows = db.prepare(`
-      SELECT plant_code, name, address, city, state, category, parent_company, lat, lon
+      SELECT plant_code, name, address, city, state, category, parent_company, lat, lon, pin_source
       FROM plants
       WHERE lat IS NOT NULL AND lon IS NOT NULL
     `).all();
@@ -301,9 +301,14 @@ app.get('/api/plants/geo.json', (_req, res) => {
         g = { lat: r.lat, lon: r.lon, city: naming.displayCity(r.city), state: r.state,
               name: naming.displayName(r.name), category: r.category,
               kind: 'supply', parent: r.parent_company || null, codes: [],
-              addr: !!r.address, address: r.address || null };
+              addr: !!r.address, address: r.address || null, fixed: !!r.pin_source };
         groups.set(fk, g);
-      } else if (!g.addr && r.address) {
+      } else if (r.pin_source && !g.fixed) {
+        // A pin checked against the street address (data/pins) wins over
+        // any other pin for the site.
+        g.lat = r.lat; g.lon = r.lon; g.addr = true; g.fixed = true;
+        g.address = r.address || g.address;
+      } else if (!g.fixed && !g.addr && r.address) {
         // Prefer a street-address pin over a town pin for the whole site.
         g.lat = r.lat; g.lon = r.lon; g.addr = true; g.address = r.address;
       }
@@ -328,6 +333,7 @@ app.get('/api/plants/geo.json', (_req, res) => {
         name: g.name, address: g.address, city: g.city, state: g.state });
       g.gmaps = link ? link.url : null;
       delete g.address;
+      delete g.fixed;
     }
     // Tiny lat/lon jitter when multiple distinct facilities share an
     // exact city centroid, so they don't render perfectly on top of
@@ -484,7 +490,7 @@ app.get('/api/map-search.json', (req, res) => {
   }
   res.setHeader('Cache-Control', 'no-store');
   res.json({ q: found.q, count: results.length, truncated: found.truncated,
-             brands: found.brands, results });
+             partial: found.partial, brands: found.brands, results });
 });
 
 app.get('/search', (req, res) => {
@@ -500,12 +506,11 @@ app.get('/search', (req, res) => {
     // Plant code lookup short-circuit.
     aliasHit = plantByAnyCode(q);
     const fts = ftsQuery(q);
-    plants = db.prepare(`
-      SELECT p.* FROM plants_fts
-      JOIN plants p ON p.id = plants_fts.rowid
-      WHERE plants_fts MATCH ?
-      ORDER BY rank LIMIT 50
-    `).all(fts);
+    // Same word matching as the home map: name, operator, town (including
+    // the Wisconsin license town), state, codes and brands, any order.
+    const found = mapSearch.searchMap(db, q, { limit: 50 });
+    const byCode = db.prepare('SELECT * FROM plants WHERE plant_code = ?');
+    plants = found.codes.map(c => byCode.get(c)).filter(Boolean);
     brands = db.prepare(`
       SELECT b.* FROM brands_fts
       JOIN brands b ON b.id = brands_fts.rowid

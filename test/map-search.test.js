@@ -16,6 +16,16 @@ function freshDb() {
   const plantId = code => db.prepare('SELECT id FROM plants WHERE plant_code = ?').get(code).id;
   db.prepare(`INSERT INTO plant_code_aliases (plant_id, code, code_system) VALUES (?, ?, ?)`)
     .run(plantId('55-372'), 'WI-1234', 'state');
+  // Saputo's Alto plant: mailing town Waupun, sits in the Town of Alto. The
+  // Wisconsin license alias carries the county and town.
+  addPlant.run('55-112', 'SAPUTO CHEESE USA INC (PLT)', 'N3545 County Road EE', 'WAUPUN', 'WI', 'Saputo Inc', 43.63, -88.73);
+  addPlant.run('USDA-55-112', 'Saputo Cheese USA Inc.', null, 'Waupun', 'WI', 'Saputo Inc', 43.63, -88.73);
+  addPlant.run('55-475', 'SAPUTO CHEESE USA INC', '1120 Commercial Ave', 'REEDSBURG', 'WI', 'Saputo Inc', 43.53, -89.99);
+  addPlant.run('55-126', 'WI CHEESE PARTNERS- A WISCONSIN PARTNERSHIP', 'W4481 County Road GG', 'CAMBRIA', 'WI', null, 43.54, -89.1);
+  addPlant.run('55-822', 'WESTBY COOPERATIVE CREAMERY', null, 'WESTBY', 'WI', null, 43.65, -90.85);
+  const lic = db.prepare(`INSERT INTO plant_code_aliases (plant_id, code, code_system, notes) VALUES (?, ?, 'wi-datcp', ?)`);
+  lic.run(plantId('55-112'), '221960', 'Saputo Cheese USA Inc. / Fond du Lac / Town of Alto');
+  lic.run(plantId('55-126'), '999001', 'Columbia / Town of Manchester');
   const b = db.prepare(`INSERT INTO brands (brand_name, parent_company) VALUES (?, ?)`)
     .run('Pasture Gold', 'Grassland').lastInsertRowid;
   db.prepare(`INSERT INTO plant_brands (plant_id, brand_id, product_category, source, confidence, last_verified)
@@ -84,4 +94,43 @@ test('with no name the link opens satellite view at the pin', () => {
 
 test('no coordinates and no name gives no link', () => {
   assert.equal(googleMapsLink({ hasAddress: false }), null);
+});
+
+test('"Saputo Alto" finds the Saputo plant in the Town of Alto, and only it', () => {
+  const r = searchMap(freshDb(), 'Saputo Alto');
+  assert.deepEqual(r.codes, ['55-112']);
+  assert.equal(r.partial, false);
+});
+
+test('a town name alone finds plants filed under another mailing town', () => {
+  const r = searchMap(freshDb(), 'Alto');
+  assert.deepEqual(r.codes, ['55-112']);
+  assert.ok(!r.codes.includes('55-126'), 'Cambria is not in Alto');
+});
+
+test('an operator name finds all its plants, in any case', () => {
+  const codes = searchMap(freshDb(), 'saputo').codes;
+  for (const c of ['55-112', 'USDA-55-112', '55-475']) assert.ok(codes.includes(c), c);
+  assert.deepEqual(searchMap(freshDb(), 'SAPUTO').codes.sort(), codes.slice().sort());
+});
+
+test('word order, filler words, the state name and partial words do not matter', () => {
+  for (const q of ['alto saputo', 'Saputo in Alto, Wisconsin', 'sap alt', 'saputo fond du lac']) {
+    assert.equal(searchMap(freshDb(), q).codes[0], '55-112', q);
+  }
+});
+
+test('co-op and cooperative match each other', () => {
+  assert.deepEqual(searchMap(freshDb(), 'westby co-op').codes, ['55-822']);
+  assert.deepEqual(searchMap(freshDb(), 'westby coop').codes, ['55-822']);
+});
+
+test('a plant code still goes straight to its plant', () => {
+  assert.equal(searchMap(freshDb(), '55-112').codes[0], '55-112');
+});
+
+test('when no plant has every word, the closest plants come back marked partial', () => {
+  const r = searchMap(freshDb(), 'saputo syracuse');
+  assert.equal(r.partial, true);
+  assert.ok(r.codes.includes('55-112') && r.codes.includes('36-100'));
 });

@@ -58,19 +58,14 @@
   <div class="site-map-foot">
     <p class="note">
       <% if (hasPin && plant.address) { %>
-        Pin placed from the listed street address. It can be off by a block or land on the wrong building, so check the satellite view.
+        <% if (plant.pin_source === 'census-address') { %>Pin placed on the listed street address by the U.S. Census geocoder.<% } else { %>Pin placed from the listed street address. It can be off by a block or land on the wrong building, so check Google Maps.<% } %>
       <% } else if (hasPin) { %>
         We only have a city for this listing, so the pin marks the town, not the building.
       <% } else { %>
         No map pin for this listing yet.
       <% } %>
     </p>
-    <span class="btn-row">
-      <% if (typeof satellite !== 'undefined' && satellite) { %>
-        <a class="btn-maps" href="<%= satellite %>" target="_blank" rel="noopener noreferrer">Google satellite view</a>
-      <% } %>
-      <a class="btn-maps<%= (typeof satellite !== 'undefined' && satellite) ? ' btn-quiet' : '' %>" href="<%= mapsUrl %>" target="_blank" rel="noopener noreferrer">Google map view</a>
-    </span>
+    <a class="btn-maps" href="<%= (typeof satellite !== 'undefined' && satellite) ? satellite : mapsUrl %>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
   </div>
 </section>
 
