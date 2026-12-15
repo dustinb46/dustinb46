@@ -49,7 +49,7 @@ test('each move is logged with the pin it replaced, once', () => {
 });
 
 test('the shipped Wisconsin pin file reads cleanly and stays inside Wisconsin', () => {
-  const pins = readPins();
+  const pins = readPins().filter(p => p.state === 'WI');
   assert.ok(pins.length > 200);
   for (const p of pins) assert.equal(isOutsideState(p.lat, p.lon, 'WI'), false, p.plant_code);
   const saputo = pins.find(p => p.plant_code === '55-112');
@@ -72,18 +72,31 @@ test('every Census match in the pin file is in the plant\'s own town or zip', ()
   }
 });
 
-test('staged pins for other states are not applied, and each one sits inside its state', () => {
-  const live = new Set(readPins().map(p => p.plant_code));
-  const dir = path.join(__dirname, '..', 'data', 'pins-staged');
-  const staged = readPins(dir);
-  assert.ok(staged.length > 0);
-  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.csv'))) {
+test('a state pin file only moves plants in that state', () => {
+  const db = freshDb();
+  db.prepare(`UPDATE plants SET plant_code = '55-7288' WHERE plant_code = '55-475'`).run();
+  db.prepare(`INSERT INTO plants (plant_code, name, city, state, lat, lon) VALUES ('USDA-55-7288', 'FIRST DISTRICT', 'LITCHFIELD', 'MN', 45.127, -94.526)`).run();
+  const before = db.prepare(`SELECT lat FROM plants WHERE plant_code = '55-7288'`).get().lat;
+  applyPins(db, [{ plant_code: '55-7288', lat: 45.12488, lon: -94.532336, state: 'MN' }]);
+  assert.equal(db.prepare(`SELECT lat FROM plants WHERE plant_code = '55-7288'`).get().lat, before);
+  assert.equal(db.prepare(`SELECT lat FROM plants WHERE plant_code = 'USDA-55-7288'`).get().lat, 45.12488);
+});
+
+test('pins for other states read cleanly, sit inside their state, and match there', () => {
+  const dir = path.join(__dirname, '..', 'data', 'pins');
+  const files = fs.readdirSync(dir).filter(n => n.endsWith('-census-pins.csv') && !n.startsWith('wi-'));
+  assert.ok(files.length >= 30);
+  const seen = new Set();
+  for (const f of files) {
     const st = f.slice(0, 2).toUpperCase();
     const rows = parse(fs.readFileSync(path.join(dir, f), 'utf8'), { columns: true, trim: true });
     for (const r of rows) {
-      assert.equal(live.has(r.plant_code), false, r.plant_code + ' is staged, not live');
+      assert.equal(seen.has(r.plant_code), false, r.plant_code + ' listed once');
+      seen.add(r.plant_code);
       assert.equal(isOutsideState(+r.lat, +r.lon, st), false, r.plant_code + ' inside ' + st);
       assert.ok(r.matched_address.includes(', ' + st + ', '), r.plant_code + ' Census match in ' + st);
+      assert.ok(Number.isFinite(+r.old_lat) && Number.isFinite(+r.old_lon), r.plant_code + ' keeps its old pin');
     }
   }
+  assert.ok(seen.size > 300);
 });
