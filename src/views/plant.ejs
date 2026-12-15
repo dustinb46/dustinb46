@@ -7,6 +7,9 @@
   const mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
     + encodeURIComponent(mapQuery);
   const isPlantKind = kind === 'plant';
+  // A pin checked against a street address (data/pins) counts as a
+  // building pin even when the listing itself only gives a town.
+  const streetPin = !!plant.address || plant.pin_source === 'census-address';
 %>
 
 <nav class="crumbs" aria-label="Breadcrumb">
@@ -52,13 +55,13 @@
 <section class="site-map-card">
   <% if (hasPin) { %>
     <div id="site-map" class="site-map" data-lat="<%= plant.lat %>" data-lon="<%= plant.lon %>"
-         data-zoom="<%= plant.address ? 16 : 13 %>"
+         data-zoom="<%= streetPin ? 16 : 13 %>"
          aria-label="Map showing the approximate location of this listing"></div>
   <% } %>
   <div class="site-map-foot">
     <p class="note">
-      <% if (hasPin && plant.address) { %>
-        <% if (plant.pin_source === 'census-address') { %>Pin placed on the listed street address by the U.S. Census geocoder.<% } else { %>Pin placed from the listed street address. It can be off by a block or land on the wrong building, so check Google Maps.<% } %>
+      <% if (hasPin && streetPin) { %>
+        <% if (plant.pin_source === 'census-address') { %>Pin placed on the <%= plant.address ? 'listed ' : '' %>street address by the U.S. Census geocoder.<% } else { %>Pin placed from the listed street address. It can be off by a block or land on the wrong building, so check Google Maps.<% } %>
       <% } else if (hasPin) { %>
         We only have a city for this listing, so the pin marks the town, not the building.
       <% } else { %>
