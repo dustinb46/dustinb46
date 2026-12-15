@@ -1,0 +1,3 @@
+plant_code,lat,lon,match,matched_address,old_lat,old_lon,move_km,site_name,source,source_name
+05-41,36.048087,-94.155948,Exact,"301 E 15TH ST, FAYETTEVILLE, AR, 72701",36.0625843,-94.1574328,1.62,Hiland Dairy,EPA ECHO facility (NAICS 3115),"HILAND DAIRY - FAYETTEVILLE, AR"
+05-37,35.380142,-94.423427,Exact,"415 S 10TH ST, FORT SMITH, AR, 72901",35.3880338,-94.4265011,0.92,Hiland Dairy Co,EPA ECHO facility (NAICS 3115),HILAND DAIRY FOODS

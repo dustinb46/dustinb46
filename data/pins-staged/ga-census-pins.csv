@@ -1,0 +1,2 @@
+plant_code,lat,lon,match,matched_address,old_lat,old_lon,move_km,site_name,source,source_name
+13-250,33.812541,-84.358433,Non_Exact,"2121 FAULKNER RD NE, ATLANTA, GA, 30324",33.7544657,-84.3913151,7.14,Centennial Farms Dairy,EPA ECHO facility (NAICS 3115),CENTENNIAL FARMS DAIRY

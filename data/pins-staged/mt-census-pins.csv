@@ -1,0 +1,3 @@
+plant_code,lat,lon,match,matched_address,old_lat,old_lon,move_km,site_name,source,source_name
+30-18,45.689567,-111.046422,Exact,"1001 N 7TH AVE, BOZEMAN, MT, 59715",45.6794293,-111.044047,1.14,Darigold Dairy Inc,EPA ECHO facility (NAICS 3115),COUNTRY CLASSIC DAIRIES DARIGOLD
+30-32,47.501938,-111.302292,Exact,"312 3RD AVE S, GREAT FALLS, MT, 59405",47.5048851,-111.29189,0.85,Meadow Gold Dairy,EPA ECHO facility (NAICS 3115),MEADOW GOLD DAIRIES-GREAT FALLS

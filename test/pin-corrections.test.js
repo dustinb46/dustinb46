@@ -71,3 +71,19 @@ test('every Census match in the pin file is in the plant\'s own town or zip', ()
     assert.ok(mzip === zip || town === String(r.City).trim().toUpperCase(), p.plant_code);
   }
 });
+
+test('staged pins for other states are not applied, and each one sits inside its state', () => {
+  const live = new Set(readPins().map(p => p.plant_code));
+  const dir = path.join(__dirname, '..', 'data', 'pins-staged');
+  const staged = readPins(dir);
+  assert.ok(staged.length > 0);
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.csv'))) {
+    const st = f.slice(0, 2).toUpperCase();
+    const rows = parse(fs.readFileSync(path.join(dir, f), 'utf8'), { columns: true, trim: true });
+    for (const r of rows) {
+      assert.equal(live.has(r.plant_code), false, r.plant_code + ' is staged, not live');
+      assert.equal(isOutsideState(+r.lat, +r.lon, st), false, r.plant_code + ' inside ' + st);
+      assert.ok(r.matched_address.includes(', ' + st + ', '), r.plant_code + ' Census match in ' + st);
+    }
+  }
+});

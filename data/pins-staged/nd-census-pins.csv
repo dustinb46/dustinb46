@@ -1,0 +1,2 @@
+plant_code,lat,lon,match,matched_address,old_lat,old_lon,move_km,site_name,source,source_name
+38-25,46.878276,-96.812326,Non_Exact,"200 20TH ST N, FARGO, ND, 58102",46.877229,-96.789821,1.71,"Cass-Clay Creamery, Inc",EPA ECHO facility (NAICS 3115),CASS CLAY CREAMERY INC
