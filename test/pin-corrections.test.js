@@ -35,6 +35,19 @@ test('applying the same corrections again changes nothing', () => {
   assert.equal(applyPins(db, pins), 0);
 });
 
+test('each move is logged with the pin it replaced, once', () => {
+  const db = freshDb();
+  const pins = [{ plant_code: '55-112', lat: 43.671134, lon: -88.795218 }];
+  applyPins(db, pins);
+  applyPins(db, pins);
+  const log = db.prepare('SELECT plant_code, old_lat, old_lon, new_lat FROM pin_history ORDER BY plant_code').all();
+  assert.equal(log.length, 2);
+  const twin = log.find(r => r.plant_code === 'USDA-55-112');
+  assert.equal(twin.old_lat, 43.633);
+  assert.equal(twin.old_lon, -88.729);
+  assert.equal(twin.new_lat, 43.671134);
+});
+
 test('the shipped Wisconsin pin file reads cleanly and stays inside Wisconsin', () => {
   const pins = readPins();
   assert.ok(pins.length > 200);

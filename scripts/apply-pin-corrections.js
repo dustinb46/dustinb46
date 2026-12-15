@@ -35,8 +35,27 @@ function applyPins(db, pins) {
                       geocoded_at = datetime('now')
      WHERE plant_code IN (@plant_code, 'USDA-' || @plant_code)
        AND (lat IS NOT @lat OR lon IS NOT @lon OR pin_source IS NOT '${SOURCE}')`);
+  // Every move is logged with the pin it replaced, so any change can be
+  // put back (see data/pins/README.md).
+  db.exec(`CREATE TABLE IF NOT EXISTS pin_history (
+    id INTEGER PRIMARY KEY, plant_code TEXT NOT NULL,
+    old_lat REAL, old_lon REAL, old_source TEXT,
+    new_lat REAL, new_lon REAL, new_source TEXT,
+    changed_at TEXT DEFAULT (datetime('now')))`);
+  const before = db.prepare(`
+    SELECT plant_code, lat, lon, pin_source FROM plants
+     WHERE plant_code IN (@plant_code, 'USDA-' || @plant_code)
+       AND (lat IS NOT @lat OR lon IS NOT @lon OR pin_source IS NOT '${SOURCE}')`);
+  const log = db.prepare(`
+    INSERT INTO pin_history (plant_code, old_lat, old_lon, old_source, new_lat, new_lon, new_source)
+    VALUES (?, ?, ?, ?, ?, ?, '${SOURCE}')`);
   let changed = 0;
-  db.transaction(() => { for (const p of pins) changed += upd.run(p).changes; })();
+  db.transaction(() => {
+    for (const p of pins) {
+      for (const r of before.all(p)) log.run(r.plant_code, r.lat, r.lon, r.pin_source || null, p.lat, p.lon);
+      changed += upd.run(p).changes;
+    }
+  })();
   return changed;
 }
 
