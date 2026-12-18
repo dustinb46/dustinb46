@@ -66,7 +66,7 @@
       return '<li><a href="/plant/' + encodeURIComponent(c.plant_code) + '"><code>' +
         esc(c.plant_code) + '</code></a>' + (tag ? ' <em class="muted">· ' + esc(tag) + '</em>' : '') + '</li>';
     }).join('') + '</ul>';
-    return head + count + list + mapsLinkHtml(g);
+    return head + count + list + (window.FMMO ? window.FMMO.popupLine(g) : '') + mapsLinkHtml(g);
   }
 
   // ---------- search ----------
@@ -204,7 +204,7 @@
 
   // ---------- load ----------
 
-  fetch('/api/plants/geo.json?v=3')
+  fetch('/api/plants/geo.json?v=4')
     .then(function (r) { return r.json(); })
     .then(function (data) {
       groups = data.plants || [];
@@ -216,10 +216,11 @@
       });
       map.addLayer(plantsLayer);
       hitsLayer.addTo(map);
-      L.control.layers({ 'Street': street, 'Satellite': satellite },
+      var layersCtl = L.control.layers({ 'Street': street, 'Satellite': satellite },
         { 'Plants': plantsLayer, 'Milk supply listings': supplyLayer },
         // Folded into a button on phones so it doesn't cover the popups.
         { collapsed: window.innerWidth < 700, position: 'topright' }).addTo(map);
+      if (window.FMMO) window.FMMO.attach(map, layersCtl, document.getElementById('fmmo-note'));
       loaded = true;
       if (!groups.length) {
         el.insertAdjacentHTML('beforeend', '<div class="map-empty">No plants geocoded yet.</div>');

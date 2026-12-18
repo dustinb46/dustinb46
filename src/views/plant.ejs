@@ -47,6 +47,12 @@
     </dd>
   <% } %>
   <% if (plant.fmmo_pool) { %><dt>FMMO pool</dt><dd><%= plant.fmmo_pool %></dd><% } %>
+  <% if (typeof fmmoArea !== 'undefined') { %>
+    <dt>Federal order area</dt><dd>
+      <%= fmmoLabel(fmmoArea) %><% if (fmmoArea && fmmoArea.split) { %> (only <%= fmmoArea.split.part %> are in it)<% } %>.
+      <span class="muted">This is the marketing area at the map pin. Where the plant's milk pools depends on handler and pool-plant rules, not location alone.<% if (fmmoNear) { %> The pin only marks the town and sits near an area line, so the area may be wrong.<% } %></span>
+    </dd>
+  <% } %>
   <% if (plant.ims_rating) { %><dt>IMS rating</dt><dd><%= plant.ims_rating %></dd><% } %>
   <% if (plant.source) { %><dt>Source</dt><dd><%= plant.source %></dd><% } %>
   <% if (plant.last_verified) { %><dt>Last verified</dt><dd><%= plant.last_verified %></dd><% } %>

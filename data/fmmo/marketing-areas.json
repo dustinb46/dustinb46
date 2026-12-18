@@ -1,0 +1,87 @@
+{
+  "source": "Code of Federal Regulations, Title 7, Chapter X, the \"marketing area\" section of each order (7 CFR 1001.2, 1005.2, 1006.2, 1007.2, 1030.2, 1032.2, 1033.2, 1051.2, 1124.2, 1126.2, 1131.2), read on eCFR, up to date as of Dec 16, 2026 (1030.2 read from eCFR's copy current as of Oct 16, 2026).",
+  "counties": "U.S. Census Bureau cartographic county boundaries, 2017 edition, 1:10m (us-atlas 3.0.1).",
+  "note": "These are marketing areas: where fluid milk is sold and regulated. Where a plant's milk pools is a separate question decided by handler status and pool-plant rules.",
+  "orders": [
+    { "id": 1, "name": "Northeast", "color": "#4e79a7",
+      "states": {
+        "CT": "all", "DE": "all", "MA": "all", "NH": "all", "NJ": "all", "RI": "all", "VT": "all", "DC": "all",
+        "MD": { "except": ["Allegany", "Garrett"] },
+        "NY": { "except": ["Allegany", "Cattaraugus", "Chautauqua", "Erie", "Genesee", "Livingston", "Monroe", "Niagara", "Ontario", "Orleans", "Seneca", "Wayne", "Wyoming", "Cayuga", "Steuben", "Yates"],
+                "partial": { "Cayuga": "the townships of Conquest, Montezuma, Sterling and Victory",
+                             "Steuben": "the city of Hornell and the townships of Avoca, Bath, Bradford, Canisteo, Cohocton, Dansville, Fremont, Pulteney, Hartsville, Hornellsville, Howard, Prattsburg, Urbana, Wayland, Wayne and Wheeler",
+                             "Yates": "the townships of Italy, Middlesex and Potter" } },
+        "PA": { "only": ["Adams", "Bucks", "Chester", "Cumberland", "Dauphin", "Delaware", "Franklin", "Fulton", "Juniata", "Lancaster", "Lebanon", "Montgomery", "Perry", "Philadelphia", "York"] },
+        "VA": { "only": ["Arlington", "Fairfax", "Loudoun", "Prince William"], "cities": ["Alexandria", "Fairfax", "Falls Church", "Manassas", "Manassas Park"] }
+      } },
+    { "id": 5, "name": "Appalachian", "color": "#59a14f",
+      "states": {
+        "NC": "all", "SC": "all",
+        "GA": { "only": ["Catoosa", "Chattooga", "Dade", "Fannin", "Murray", "Walker", "Whitfield"] },
+        "IN": { "only": ["Clark", "Crawford", "Daviess", "Dubois", "Floyd", "Gibson", "Greene", "Harrison", "Knox", "Martin", "Orange", "Perry", "Pike", "Posey", "Scott", "Spencer", "Sullivan", "Vanderburgh", "Warrick", "Washington"] },
+        "KY": { "only": ["Adair", "Anderson", "Bath", "Bell", "Bourbon", "Boyle", "Breathitt", "Breckinridge", "Bullitt", "Butler", "Carroll", "Carter", "Casey", "Clark", "Clay", "Clinton", "Cumberland", "Daviess", "Edmonson", "Elliott", "Estill", "Fayette", "Fleming", "Franklin", "Gallatin", "Garrard", "Grayson", "Green", "Hancock", "Hardin", "Harlan", "Hart", "Henderson", "Henry", "Hopkins", "Jackson", "Jefferson", "Jessamine", "Knott", "Knox", "Larue", "Laurel", "Lee", "Leslie", "Letcher", "Lincoln", "Madison", "Marion", "McCreary", "McLean", "Meade", "Menifee", "Mercer", "Montgomery", "Morgan", "Muhlenberg", "Nelson", "Nicholas", "Ohio", "Oldham", "Owen", "Owsley", "Perry", "Powell", "Pulaski", "Rockcastle", "Rowan", "Russell", "Scott", "Shelby", "Spencer", "Taylor", "Trimble", "Union", "Washington", "Wayne", "Webster", "Whitley", "Wolfe", "Woodford"] },
+        "TN": { "only": ["Anderson", "Blount", "Bradley", "Campbell", "Carter", "Claiborne", "Cocke", "Cumberland", "Grainger", "Greene", "Hamblen", "Hamilton", "Hancock", "Hawkins", "Jefferson", "Johnson", "Knox", "Loudon", "Marion", "McMinn", "Meigs", "Monroe", "Morgan", "Polk", "Rhea", "Roane", "Scott", "Sequatchie", "Sevier", "Sullivan", "Unicoi", "Union", "Washington"] },
+        "VA": { "only": ["Alleghany", "Amherst", "Augusta", "Bath", "Bedford", "Bland", "Botetourt", "Buchanan", "Campbell", "Carroll", "Craig", "Dickenson", "Floyd", "Franklin", "Giles", "Grayson", "Henry", "Highland", "Lee", "Montgomery", "Patrick", "Pittsylvania", "Pulaski", "Roanoke", "Rockbridge", "Rockingham", "Russell", "Scott", "Smyth", "Tazewell", "Washington", "Wise", "Wythe"],
+                "cities": ["Bedford", "Bristol", "Buena Vista", "Clifton Forge", "Covington", "Danville", "Galax", "Harrisonburg", "Lexington", "Lynchburg", "Martinsville", "Norton", "Radford", "Roanoke", "Salem", "Staunton", "Waynesboro"] },
+        "WV": { "only": ["McDowell", "Mercer"] }
+      } },
+    { "id": 6, "name": "Florida", "color": "#f28e2b",
+      "states": { "FL": { "except": ["Escambia", "Okaloosa", "Santa Rosa", "Walton"] } } },
+    { "id": 7, "name": "Southeast", "color": "#e15759",
+      "states": {
+        "AL": "all", "AR": "all", "LA": "all", "MS": "all",
+        "FL": { "only": ["Escambia", "Okaloosa", "Santa Rosa", "Walton"] },
+        "GA": { "except": ["Catoosa", "Chattooga", "Dade", "Fannin", "Murray", "Walker", "Whitfield"] },
+        "KY": { "only": ["Allen", "Ballard", "Barren", "Caldwell", "Calloway", "Carlisle", "Christian", "Crittenden", "Fulton", "Graves", "Hickman", "Livingston", "Logan", "Lyon", "Marshall", "McCracken", "Metcalfe", "Monroe", "Simpson", "Todd", "Trigg", "Warren"] },
+        "MO": { "only": ["Barry", "Barton", "Bollinger", "Butler", "Cape Girardeau", "Carter", "Cedar", "Christian", "Crawford", "Dade", "Dallas", "Dent", "Douglas", "Dunklin", "Greene", "Howell", "Iron", "Jasper", "Laclede", "Lawrence", "Madison", "McDonald", "Mississippi", "New Madrid", "Newton", "Oregon", "Ozark", "Pemiscot", "Perry", "Polk", "Reynolds", "Ripley", "Scott", "Shannon", "St. Francois", "Stoddard", "Stone", "Taney", "Texas", "Vernon", "Washington", "Wayne", "Webster", "Wright"] },
+        "TN": { "except": ["Anderson", "Blount", "Bradley", "Campbell", "Carter", "Claiborne", "Cocke", "Cumberland", "Grainger", "Greene", "Hamblen", "Hamilton", "Hancock", "Hawkins", "Jefferson", "Johnson", "Knox", "Loudon", "Marion", "McMinn", "Meigs", "Monroe", "Morgan", "Polk", "Rhea", "Roane", "Scott", "Sequatchie", "Sevier", "Sullivan", "Unicoi", "Union", "Washington"] }
+      } },
+    { "id": 30, "name": "Upper Midwest", "color": "#76b7b2",
+      "states": {
+        "IL": { "only": ["Boone", "Carroll", "Cook", "De Kalb", "Du Page", "Jo Daviess", "Kane", "Kendall", "Lake", "Lee", "McHenry", "Ogle", "Stephenson", "Will", "Winnebago"] },
+        "IA": { "only": ["Howard", "Kossuth", "Mitchell", "Winnebago", "Winneshiek", "Worth"] },
+        "MI": { "only": ["Delta", "Dickinson", "Gogebic", "Iron", "Menominee", "Ontonagon"] },
+        "MN": { "except": ["Lincoln", "Nobles", "Pipestone", "Rock"] },
+        "ND": { "only": ["Barnes", "Cass", "Cavalier", "Dickey", "Grand Forks", "Griggs", "La Moure", "Nelson", "Pembina", "Ramsey", "Ransom", "Richland", "Sargent", "Steele", "Traill", "Walsh"] },
+        "SD": { "only": ["Brown", "Day", "Edmunds", "Grant", "Marshall", "McPherson", "Roberts", "Walworth"] },
+        "WI": { "except": ["Crawford", "Grant"] }
+      } },
+    { "id": 32, "name": "Central", "color": "#edc948",
+      "states": {
+        "KS": "all", "OK": "all",
+        "CO": { "only": ["Adams", "Arapahoe", "Baca", "Bent", "Boulder", "Broomfield", "Chaffee", "Cheyenne", "Clear Creek", "Crowley", "Custer", "Delta", "Denver", "Douglas", "Eagle", "El Paso", "Elbert", "Fremont", "Garfield", "Gilpin", "Gunnison", "Huerfano", "Jefferson", "Kiowa", "Kit Carson", "Lake", "Larimer", "Las Animas", "Lincoln", "Logan", "Mesa", "Montrose", "Morgan", "Otero", "Park", "Phillips", "Pitkin", "Prowers", "Pueblo", "Sedgwick", "Summit", "Teller", "Washington", "Weld", "Yuma"] },
+        "IL": { "only": ["Adams", "Alexander", "Bond", "Brown", "Bureau", "Calhoun", "Cass", "Champaign", "Christian", "Clark", "Clay", "Clinton", "Coles", "Crawford", "Cumberland", "De Witt", "Douglas", "Edgar", "Edwards", "Effingham", "Fayette", "Ford", "Franklin", "Fulton", "Gallatin", "Greene", "Grundy", "Hamilton", "Hancock", "Hardin", "Henderson", "Henry", "Iroquois", "Jackson", "Jasper", "Jefferson", "Jersey", "Johnson", "Kankakee", "Knox", "La Salle", "Lawrence", "Livingston", "Logan", "Macon", "Macoupin", "Madison", "Marion", "Marshall", "Mason", "Massac", "McDonough", "McLean", "Menard", "Mercer", "Monroe", "Montgomery", "Morgan", "Moultrie", "Peoria", "Perry", "Piatt", "Pike", "Pope", "Pulaski", "Putnam", "Randolph", "Richland", "Rock Island", "Saline", "Sangamon", "Schuyler", "Scott", "Shelby", "St. Clair", "Stark", "Tazewell", "Union", "Vermilion", "Wabash", "Warren", "Washington", "Wayne", "White", "Whiteside", "Williamson", "Woodford"] },
+        "IA": { "except": ["Howard", "Kossuth", "Mitchell", "Winnebago", "Winneshiek", "Worth"] },
+        "MN": { "only": ["Lincoln", "Nobles", "Pipestone", "Rock"] },
+        "MO": { "only": ["Andrew", "Atchison", "Bates", "Buchanan", "Caldwell", "Carroll", "Cass", "Clay", "Clinton", "Daviess", "De Kalb", "Franklin", "Gentry", "Grundy", "Harrison", "Henry", "Hickory", "Holt", "Jackson", "Jefferson", "Johnson", "Lafayette", "Lincoln", "Livingston", "Mercer", "Nodaway", "Pettis", "Platte", "Putnam", "Ray", "Saline", "Schuyler", "St. Charles", "St. Clair", "Ste. Genevieve", "St. Louis", "Sullivan", "Warren", "Worth"], "cities": ["St. Louis"] },
+        "NE": { "only": ["Adams", "Antelope", "Boone", "Buffalo", "Burt", "Butler", "Cass", "Cedar", "Chase", "Clay", "Colfax", "Cuming", "Custer", "Dakota", "Dawson", "Dixon", "Dodge", "Douglas", "Dundy", "Fillmore", "Franklin", "Frontier", "Furnas", "Gage", "Gosper", "Greeley", "Hall", "Hamilton", "Harlan", "Hayes", "Hitchcock", "Howard", "Jefferson", "Johnson", "Kearney", "Keith", "Knox", "Lancaster", "Lincoln", "Madison", "Merrick", "Nance", "Nemaha", "Nuckolls", "Otoe", "Pawnee", "Perkins", "Phelps", "Pierce", "Platte", "Polk", "Red Willow", "Richardson", "Saline", "Sarpy", "Saunders", "Seward", "Sherman", "Stanton", "Thayer", "Thurston", "Valley", "Washington", "Wayne", "Webster", "York"] },
+        "SD": { "only": ["Aurora", "Beadle", "Bon Homme", "Brookings", "Clark", "Clay", "Codington", "Davison", "Deuel", "Douglas", "Hamlin", "Hanson", "Hutchinson", "Jerauld", "Kingsbury", "Lake", "Lincoln", "McCook", "Miner", "Minnehaha", "Moody", "Sanborn", "Spink", "Turner", "Union", "Yankton"] },
+        "WI": { "only": ["Crawford", "Grant"] }
+      } },
+    { "id": 33, "name": "Mideast", "color": "#b07aa1",
+      "states": {
+        "IN": { "only": ["Adams", "Allen", "Bartholomew", "Benton", "Blackford", "Boone", "Brown", "Carroll", "Cass", "Clay", "Clinton", "Dearborn", "Decatur", "De Kalb", "Delaware", "Elkhart", "Fayette", "Fountain", "Franklin", "Fulton", "Grant", "Hamilton", "Hancock", "Hendricks", "Henry", "Howard", "Huntington", "Jackson", "Jasper", "Jay", "Jefferson", "Jennings", "Johnson", "Kosciusko", "Lagrange", "Lake", "La Porte", "Lawrence", "Madison", "Marion", "Marshall", "Miami", "Monroe", "Montgomery", "Morgan", "Newton", "Noble", "Ohio", "Owen", "Parke", "Porter", "Pulaski", "Putnam", "Randolph", "Ripley", "Rush", "Shelby", "Starke", "St. Joseph", "Steuben", "Switzerland", "Tippecanoe", "Tipton", "Union", "Vermillion", "Vigo", "Wabash", "Warren", "Wayne", "Wells", "White", "Whitley"] },
+        "KY": { "only": ["Boone", "Boyd", "Bracken", "Campbell", "Floyd", "Grant", "Greenup", "Harrison", "Johnson", "Kenton", "Lawrence", "Lewis", "Magoffin", "Martin", "Mason", "Pendleton", "Pike", "Robertson"] },
+        "MI": { "except": ["Delta", "Dickinson", "Gogebic", "Iron", "Menominee", "Ontonagon"] },
+        "OH": { "except": ["Erie", "Huron", "Ottawa", "Sandusky"],
+                "partial": { "Sandusky": "the townships of Woodville and Madison" } },
+        "PA": { "only": ["Allegheny", "Armstrong", "Beaver", "Butler", "Crawford", "Erie", "Fayette", "Greene", "Lawrence", "Mercer", "Venango", "Washington"],
+                "partial": { "Clarion": "the townships of Ashland, Beaver, Licking, Madison, Perry, Piney, Richland, Salem and Toby",
+                             "Westmoreland": "all except the townships of Cook, Donegal, Fairfield, Ligonier and St. Clair and the boroughs of Bolivar, Donegal, Ligonier, New Florence and Seward" } },
+        "WV": { "only": ["Barbour", "Boone", "Brooke", "Cabell", "Calhoun", "Doddridge", "Fayette", "Gilmer", "Hancock", "Harrison", "Jackson", "Kanawha", "Lewis", "Lincoln", "Logan", "Marion", "Marshall", "Mason", "Mingo", "Monongalia", "Ohio", "Pleasants", "Preston", "Putnam", "Raleigh", "Randolph", "Ritchie", "Roane", "Taylor", "Tucker", "Tyler", "Upshur", "Wayne", "Wetzel", "Wirt", "Wood", "Wyoming"] }
+      } },
+    { "id": 51, "name": "California", "color": "#ff9da7",
+      "states": { "CA": "all" } },
+    { "id": 124, "name": "Pacific Northwest", "color": "#9c755f",
+      "states": {
+        "WA": "all",
+        "ID": { "only": ["Benewah", "Bonner", "Boundary", "Kootenai", "Latah", "Shoshone"] },
+        "OR": { "only": ["Benton", "Clackamas", "Clatsop", "Columbia", "Coos", "Crook", "Curry", "Deschutes", "Douglas", "Gilliam", "Hood River", "Jackson", "Jefferson", "Josephine", "Klamath", "Lake", "Lane", "Lincoln", "Linn", "Marion", "Morrow", "Multnomah", "Polk", "Sherman", "Tillamook", "Umatilla", "Wasco", "Washington", "Wheeler", "Yamhill"] }
+      } },
+    { "id": 126, "name": "Southwest", "color": "#bab0ac",
+      "states": { "NM": "all", "TX": "all",
+        "CO": { "only": ["Archuleta", "La Plata", "Montezuma"] } } },
+    { "id": 131, "name": "Arizona", "color": "#d4a6c8",
+      "states": { "AZ": "all" } }
+  ]
+}

@@ -204,8 +204,9 @@
       { attribution: 'Imagery &copy; Esri', maxZoom: 18 }
     );
     street.addTo(map);
-    L.control.layers({ 'Street': street, 'Satellite': satellite }, null,
+    var layersCtl = L.control.layers({ 'Street': street, 'Satellite': satellite }, null,
       { collapsed: true, position: 'topright' }).addTo(map);
+    if (window.FMMO) window.FMMO.attach(map, layersCtl, document.getElementById('fmmo-note'));
 
     plantsLayer = typeof L.markerClusterGroup === 'function'
       ? L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 })
@@ -237,7 +238,7 @@
       maps = '<p class="popup-maps"><a href="' + esc(p.gmaps) + '" target="_blank" rel="noopener noreferrer">' +
         'Open in Google Maps</a></p>';
     }
-    return head + body + maps;
+    return head + body + (window.FMMO ? window.FMMO.popupLine(p) : '') + maps;
   }
 
   function renderPlants() {
@@ -562,7 +563,7 @@
   }
 
   function loadPlants() {
-    return getJson('/api/plants/geo.json?v=3').then(function (data) {
+    return getJson('/api/plants/geo.json?v=4').then(function (data) {
       // Older servers send no kind; treat those groups as plants.
       var all = data.plants || [];
       facilities = all.filter(function (p) { return p.kind !== 'supply'; });

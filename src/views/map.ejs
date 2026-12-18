@@ -71,6 +71,11 @@
         <p id="atlas-card-blurb"><%= lens ? lens.blurb : 'Plants, plus whichever layers you turn on.' %></p>
       </div>
       <div id="atlas-map" class="plant-map atlas-map" aria-label="Layered map of U.S. dairy plants"></div>
+      <p class="muted fmmo-note" id="fmmo-note" hidden>
+    Federal order areas are the marketing areas set in each order's rules (7 CFR, current as of Dec 16, 2026), drawn on 2017 Census county lines.
+    They show where fluid milk sales are regulated. Where a plant's milk pools is a separate question: it depends on handler and pool-plant rules, not location alone.
+    Dashed outlines are counties the rules split by township. Pins that only mark a town can land on the wrong side of a line.
+  </p>
       <ul class="map-key" id="atlas-key" aria-label="Map key">
         <li data-key="plants"><span class="pin pin-plant" aria-hidden="true"></span> Plant</li>
         <li data-key="supply"<%= on('supply') ? '' : ' hidden' %>><span class="pin pin-supply" aria-hidden="true"></span> Milk supply listing (bulk tank unit or station)</li>
@@ -145,6 +150,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="/fmmo-layer.js"></script>
 <script src="/map.js"></script>
 
 <%- include('_footer') %>

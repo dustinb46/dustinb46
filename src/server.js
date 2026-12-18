@@ -10,6 +10,7 @@ const naming = require('./naming');
 const { stateName } = require('./states');
 const { agoLabel } = require('./time');
 const records = require('./records');
+const fmmo = require('./fmmo');
 const mapSearch = require('./map-search');
 
 const app = express();
@@ -332,6 +333,12 @@ app.get('/api/plants/geo.json', (_req, res) => {
       const link = mapSearch.googleMapsLink({ lat: g.lat, lon: g.lon, hasAddress: g.addr,
         name: g.name, address: g.address, city: g.city, state: g.state });
       g.gmaps = link ? link.url : null;
+      // Federal order marketing area at the pin. A town-center pin within
+      // ~15 km of an area line may sit on the wrong side of it.
+      const area = fmmo.areaAt(g.lat, g.lon);
+      g.fmmo = area ? area.order : 0;
+      if (area && area.split) g.fmmoSplit = area.split.county;
+      if (!g.addr && !g.fixed && fmmo.nearBoundary(g.lat, g.lon)) g.fmmoNear = true;
       delete g.address;
       delete g.fixed;
     }
@@ -600,6 +607,9 @@ app.get('/plant/:code', (req, res) => {
     satellite: (mapSearch.googleMapsLink({ lat: plant.lat, lon: plant.lon, hasAddress: !!plant.address,
       name: shownName, address: plant.address, city: shownCity, state: plant.state }) || {}).url || null,
     kindNote: naming.kindNote(kind),
+    fmmoArea: plant.lat != null ? fmmo.areaAt(plant.lat, plant.lon) : undefined,
+    fmmoNear: plant.lat != null && !plant.address && !plant.pin_source && fmmo.nearBoundary(plant.lat, plant.lon),
+    fmmoLabel: fmmo.label,
     shownName,
     shownCity,
     via,

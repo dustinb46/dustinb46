@@ -809,3 +809,15 @@ td.nowrap { white-space: nowrap; }
   .map-search button { padding: 0 0.9rem; }
   .map-search-wrap .plant-map { height: 440px; }
 }
+
+/* Federal milk order overlay */
+.fmmo-legend { background: rgba(255,255,255,.92); padding: 6px 8px; border-radius: 6px; font-size: 12px;
+  line-height: 1.45; max-width: 190px; box-shadow: 0 1px 4px rgba(0,0,0,.25); color: #222; }
+.fmmo-legend strong { display: block; margin-bottom: 2px; }
+.fmmo-key { display: block; white-space: nowrap; }
+.fmmo-key i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px;
+  border: 1px solid rgba(0,0,0,.3); background: #ddd; }
+.fmmo-none i { background: transparent; }
+.fmmo-note { font-size: .85em; margin: .5em 0 0; }
+.popup-fmmo { margin: .35em 0 0; font-size: .92em; }
+@media (max-width: 600px) { .fmmo-legend { font-size: 11px; max-width: 150px; } }
